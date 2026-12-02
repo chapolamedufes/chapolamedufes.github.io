@@ -286,7 +286,7 @@ Então, não dá mole e já separa sua entrada e a data pra comemorar o The Last
 E a partir de agora...
 
 🚨 AS VENDAS ESTÃO ABERTAS🚨
-- Lote promocional: 40
+- <span id="lote-atual">Lote promocional: 40</span>
 
 Bebidas do Rock:
 - Catuçaí 💜
@@ -488,6 +488,32 @@ Bebidas do Rock:
 
     // Link do Apps Script que grava o comprovante no Drive e a linha na planilha.
     var URL_ENVIO = 'https://script.google.com/macros/s/AKfycbyfrIGECLqsAk0htGAMPCikldYJHCzKPRwVb8nNcHlmmxdrCCwrmqag3B_C-8VYeTJ4/exec';
+
+    // Mostra o lote e o preço atuais, lidos da aba Lotes da planilha.
+    // Se a consulta falhar, fica o texto escrito na página.
+    function carregarLote() {
+      if (location.protocol === 'file:') return;
+      fetch(URL_ENVIO + '?acao=lote')
+        .then(function (r) { return r.json(); })
+        .then(function (info) {
+          if (!info || !info.ok) return;
+          var alvo = document.getElementById('lote-atual');
+          if (info.online && info.lote) {
+            var nome = info.lote === 'Promocional' ? 'Lote promocional' : info.lote;
+            alvo.textContent = nome + ': ' + info.preco;
+          } else {
+            alvo.textContent = 'Vendas pelo formulário encerradas';
+            form.style.display = 'none';
+            var aviso = document.createElement('section');
+            aviso.className = 'cartao';
+            aviso.innerHTML = '<p class="pergunta">As vendas pelo formulário foram encerradas.</p>' +
+              '<p class="arquivo-info">Os ingressos agora são vendidos na entrada do Rock.</p>';
+            form.parentNode.insertBefore(aviso, form);
+          }
+        })
+        .catch(function () {});
+    }
+    carregarLote();
 
     function enviarAoServidor(dados) {
       // Página servida pelo próprio Apps Script: usa a chamada direta.
